@@ -23,6 +23,11 @@ def get_db():
         
     if "sslmode=" not in db_url:
         db_url += ("&" if "?" in db_url else "?") + "sslmode=require"
+    
+    # Strip pgbouncer=true as psycopg2 doesn't recognize it as a valid DSN param
+    if "pgbouncer=true" in db_url:
+        db_url = db_url.replace("pgbouncer=true", "")
+        db_url = db_url.replace("?&", "?").replace("&&", "&").rstrip("?").rstrip("&")
         
     conn = psycopg2.connect(db_url)
     return conn
