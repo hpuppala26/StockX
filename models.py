@@ -21,6 +21,9 @@ def get_db():
     if not db_url:
         raise ValueError("DATABASE_URL is not set in environment or config.")
         
+    if "sslmode=" not in db_url:
+        db_url += ("&" if "?" in db_url else "?") + "sslmode=require"
+        
     conn = psycopg2.connect(db_url)
     return conn
 
