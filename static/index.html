@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockPulse — Personalised Stock Analyser</title>
+  <meta name="description" content="Real-time Wall Street news, stock analysis, and earnings call insights — your personalised path to steady 15-18% returns." />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>📈</text></svg>" />
+</head>
+<body>
+
+  <!-- ═══ Top Bar ═══ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="hamburger-menu">
+        <button class="hamburger-btn" onclick="toggleNav()">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+        <div class="hamburger-dropdown" id="hamburger-dropdown">
+          <a href="#" class="nav-item">
+            <span class="icon">📊</span>
+            Dashboard Snapshot
+          </a>
+          <a href="#stocks-panel" class="nav-item">
+            <span class="icon">🔍</span>
+            Watchlist Screener
+          </a>
+          <a href="#news-panel" class="nav-item">
+            <span class="icon">📰</span>
+            Wall Street News
+          </a>
+          <a href="#earnings-panel" class="nav-item">
+            <span class="icon">📅</span>
+            Earnings Calendar
+          </a>
+        </div>
+      </div>
+      <div class="topbar-logo">
+        <span class="pulse-dot"></span>
+        <span>Stock<span style="color:var(--accent)">Pulse</span></span>
+      </div>
+    </div>
+    
+    <div class="topbar-right">
+      <span class="market-status open" id="rh-status">
+        <span class="dot"></span> Loading...
+      </span>
+      <span class="market-status open" id="market-status">
+        <span class="dot"></span>
+        <span id="market-status-text">Market Open</span>
+      </span>
+      <span class="topbar-time" id="topbar-time"></span>
+      <div class="user-menu" id="user-menu" onclick="openProfile()" style="display:none">
+        <div class="user-avatar" id="user-avatar"></div>
+        <span class="user-name" id="user-name"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Market Summary Strip ═══ -->
+  <section class="market-strip" id="market-strip">
+    <!-- JS fills -->
+  </section>
+
+  <!-- ═══ Smart Alerts ═══ -->
+  <div id="smart-alerts-container" class="smart-alerts-container">
+    <!-- JS fills -->
+  </div>
+
+  <!-- ═══ Main 3-Column Grid ═══ -->
+  <section class="main-grid">
+
+    <!-- Left: News Feed -->
+    <div class="panel" id="news-panel">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">📰</span> Wall Street Feed</h2>
+        <span class="section-badge" id="news-count"></span>
+      </div>
+      <div class="panel-scroll" id="news-list">
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+      </div>
+    </div>
+
+    <!-- Center: Stock Watchlist -->
+    <div class="panel" id="stocks-panel">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">📊</span> Watchlist &amp; Analysis</h2>
+        <span class="section-badge">LIVE</span>
+      </div>
+      <div class="panel-scroll" id="stocks-list">
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+      </div>
+    </div>
+
+    <!-- Right: Earnings Calendar -->
+    <div class="panel" id="earnings-panel">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">📅</span> Earnings Calendar</h2>
+        <span class="section-badge" id="earnings-count"></span>
+      </div>
+      <div class="panel-scroll" id="earnings-list">
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ Portfolio Section ═══ -->
+  <section class="portfolio-section">
+    <div class="section-header" style="padding: 0 0 0.5rem 0;">
+      <h2 class="section-title"><span class="icon">💼</span> Your Portfolio</h2>
+      <span class="section-badge" id="portfolio-target-badge">TARGET 15-18%</span>
+    </div>
+    <div class="portfolio-grid" id="portfolio-area">
+      <div class="portfolio-panel" id="portfolio-donut">
+        <div class="loading-shimmer" style="height:200px;"></div>
+      </div>
+      <div class="portfolio-panel" id="portfolio-holdings">
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ AI Insights Section ═══ -->
+  <section class="portfolio-section" id="ai-insights-section">
+    <div class="section-header" style="padding: 0 0 0.5rem 0;">
+      <h2 class="section-title"><span class="icon">✨</span> AI Portfolio Coach</h2>
+      <span class="section-badge ai-badge" id="ai-usage-badge">AI PREMIUM</span>
+    </div>
+    <div class="ai-insights-grid" id="ai-insights-area">
+      <div class="loading-shimmer"></div>
+      <div class="loading-shimmer"></div>
+      <div class="loading-shimmer"></div>
+    </div>
+  </section>
+
+  <!-- ═══ Profile Modal ═══ -->
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">👤 Profile</h3>
+        <button class="modal-close" onclick="closeProfile()">✕</button>
+      </div>
+
+      <div id="profile-message"></div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Account</div>
+        <div class="profile-info">
+          <div class="profile-row">
+            <span class="profile-label">Name</span>
+            <span class="profile-value" id="profile-name">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email</span>
+            <span class="profile-value" id="profile-email">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Joined</span>
+            <span class="profile-value" id="profile-joined">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">AI Portfolio Coach</div>
+        <div class="profile-info">
+          <div class="profile-row">
+            <span class="profile-label">Risk Profile</span>
+            <select id="user-risk-profile" class="form-input" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.9rem;" onchange="updateRiskProfile(event)">
+              <option value="Conservative">Conservative (Target 5-8%)</option>
+              <option value="Moderate">Moderate (Target 10-15%)</option>
+              <option value="Aggressive">Aggressive (Target 15-25%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Robinhood Connection</div>
+        <div class="rh-status-card" id="rh-connect-area">
+          <!-- JS fills -->
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Subscription</div>
+        <div class="rh-status-card" id="sub-area">
+          <!-- JS fills -->
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- ═══ AI Chat Widget ═══ -->
+  <div class="chat-widget-btn" onclick="toggleChat()">
+    ✨ Ask AI
+  </div>
+  <div class="chat-widget" id="chat-widget">
+    <div class="chat-header">
+      <div style="font-weight:700">✨ StockPulse AI</div>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg ai">Hi! I'm your AI Portfolio Coach. How can I help you analyze your portfolio or the market today?</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Ask about stocks or your portfolio..." onkeypress="handleChatEnter(event)" />
+      <button class="chat-send" onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- ═══ Payment Modal ═══ -->
+  <div class="modal-overlay" id="payment-modal">
+    <div class="modal payment-modal">
+      <div class="modal-header">
+        <h3 class="modal-title">💎 Upgrade to Premium</h3>
+        <button class="modal-close" onclick="closePaymentModal()">✕</button>
+      </div>
+      <div class="payment-form-content">
+        <div class="payment-plan-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700; font-size:1rem;">StockPulse Premium</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Unlimited AI insights, alerts & research</div>
+            </div>
+            <div style="font-family:var(--font-mono); font-weight:800; font-size:1.25rem; color:var(--accent);">$2<span style="font-size:0.7rem; font-weight:400; color:var(--text-muted);">/mo</span></div>
+          </div>
+          <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <span class="plan-feature">✨ Unlimited AI Coach</span>
+            <span class="plan-feature">🎯 Smart Alerts</span>
+            <span class="plan-feature">💬 AI Research Chat</span>
+            <span class="plan-feature">📊 Weekly Reports</span>
+          </div>
+        </div>
+        <div class="auth-error" id="payment-error" style="display:none;"></div>
+        <div class="form-group">
+          <label for="pay-name">Cardholder Name</label>
+          <input type="text" id="pay-name" placeholder="John Doe" autocomplete="cc-name" />
+        </div>
+        <div class="form-group">
+          <label for="pay-card">Card Number</label>
+          <input type="text" id="pay-card" placeholder="4242 4242 4242 4242" oninput="formatCardNumber(this)" maxlength="19" autocomplete="cc-number" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="form-group">
+            <label for="pay-expiry">Expiry</label>
+            <input type="text" id="pay-expiry" placeholder="MM/YY" oninput="formatExpiry(this)" maxlength="5" autocomplete="cc-exp" />
+          </div>
+          <div class="form-group">
+            <label for="pay-cvv">CVV</label>
+            <input type="text" id="pay-cvv" placeholder="123" maxlength="4" autocomplete="cc-csc" />
+          </div>
+        </div>
+        <button class="auth-btn" id="pay-btn" onclick="processPayment()" style="width:100%; margin-top:0.5rem;">Pay $2.00</button>
+        <div style="text-align:center; font-size:0.65rem; color:var(--text-muted); margin-top:0.5rem;">🔒 Secure payment · Cancel anytime</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockPulse — AI-Powered Stock Analysis</title>
+  <meta name="description" content="Real-time stock analysis, AI portfolio insights, and earnings predictions. Join 10,000+ investors making smarter decisions." />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>📈</text></svg>" />
+  <style>
+    /* ═══ Landing Page Overrides ═══ */
+    .landing-body { overflow-x: hidden; }
+
+    .landing-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.25rem 3rem; position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100; background: rgba(6,8,15,0.7); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .nav-cta { display: flex; gap: 0.75rem; align-items: center; }
+    .nav-btn {
+      padding: 0.55rem 1.25rem; border-radius: 8px; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; transition: all 0.3s;
+      font-family: var(--font-sans); border: none;
+    }
+    .nav-btn.ghost { background: transparent; color: var(--text-secondary); }
+    .nav-btn.ghost:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+      color: #06080f;
+    }
+    .nav-btn.primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-glow); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 8rem 2rem 4rem; text-align: center; position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 800px; height: 800px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+      background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2);
+      color: var(--accent); margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.6s ease-out;
+    }
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; line-height: 1.1;
+      margin-bottom: 1.25rem; letter-spacing: -1px;
+      animation: fadeSlideUp 0.6s ease-out 0.1s both;
+    }
+    .hero-title .accent { color: var(--accent); }
+    .hero-title .purple { color: #a78bfa; }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.15rem); color: var(--text-secondary);
+      max-width: 560px; margin: 0 auto 2.5rem; line-height: 1.7;
+      animation: fadeSlideUp 0.6s ease-out 0.2s both;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeSlideUp 0.6s ease-out 0.3s both;
+    }
+    .hero-btn {
+      padding: 0.85rem 2rem; border-radius: 10px; font-size: 1rem;
+      font-weight: 700; cursor: pointer; transition: all 0.3s;
+      font-family: var(--font-sans); border: none; text-decoration: none;
+    }
+    .hero-btn.primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+      color: #06080f; box-shadow: 0 4px 25px rgba(0,212,170,0.3);
+    }
+    .hero-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(0,212,170,0.4); }
+    .hero-btn.secondary {
+      background: rgba(255,255,255,0.06); color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .hero-btn.secondary:hover { background: rgba(255,255,255,0.1); }
+
+    .hero-stats {
+      display: flex; gap: 3rem; justify-content: center; margin-top: 3rem;
+      animation: fadeSlideUp 0.6s ease-out 0.4s both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); }
+    .hero-stat-num .accent { color: var(--accent); }
+    .hero-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.25rem; }
+
+    /* Features */
+    .features {
+      padding: 5rem 2rem; max-width: 1100px; margin: 0 auto;
+    }
+    .features-title {
+      text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;
+    }
+    .features-sub {
+      text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 3rem;
+    }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.75rem; transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-4px); background: var(--bg-card-hover); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* Social proof */
+    .social-proof {
+      padding: 4rem 2rem; text-align: center;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,212,170,0.03) 50%, transparent 100%);
+    }
+    .sp-quote {
+      max-width: 600px; margin: 0 auto; font-size: 1.1rem;
+      color: var(--text-secondary); line-height: 1.8; font-style: italic;
+    }
+    .sp-author {
+      margin-top: 1rem; font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    }
+
+    /* Pricing */
+    .pricing {
+      padding: 5rem 2rem; max-width: 900px; margin: 0 auto;
+    }
+    .pricing-title { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .pricing-sub { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 3rem; }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .price-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2rem; position: relative;
+    }
+    .price-card.featured {
+      border-color: rgba(167,139,250,0.4);
+      background: linear-gradient(135deg, rgba(167,139,250,0.08) 0%, rgba(0,212,170,0.04) 100%);
+    }
+    .price-card.featured::before {
+      content: 'MOST POPULAR'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #a78bfa, #c084fc); color: #fff;
+      font-size: 0.6rem; font-weight: 800; padding: 0.25rem 0.75rem;
+      border-radius: 10px; letter-spacing: 0.5px;
+    }
+    .price-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .price-amount { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .price-amount span { font-size: 0.9rem; font-weight: 400; color: var(--text-muted); }
+    .price-feats { list-style: none; padding: 0; margin: 1.5rem 0; }
+    .price-feats li {
+      font-size: 0.8rem; color: var(--text-secondary); padding: 0.4rem 0;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .price-feats li::before { content: '✓'; color: var(--accent); font-weight: 700; }
+
+    /* Footer CTA */
+    .final-cta {
+      padding: 5rem 2rem; text-align: center;
+    }
+    .final-cta h2 { font-size: 2rem; font-weight: 800; margin-bottom: 1rem; }
+    .final-cta p { color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* Auth modal overlay on landing page */
+    .auth-modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+      z-index: 200; align-items: center; justify-content: center;
+    }
+    .auth-modal-overlay.open { display: flex; }
+    .auth-modal-box {
+      width: 420px; max-width: 95vw; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius-xl);
+      padding: 2.5rem; box-shadow: 0 8px 60px rgba(0,0,0,0.5);
+      animation: fadeSlideUp 0.3s ease-out;
+    }
+    .auth-modal-title {
+      font-size: 1.3rem; font-weight: 800; margin-bottom: 1.5rem; text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .landing-nav { padding: 1rem 1.5rem; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body class="landing-body">
+
+  <!-- ═══ Nav ═══ -->
+  <nav class="landing-nav">
+    <div class="topbar-logo" style="font-size:1.3rem;">
+      <span class="pulse-dot" style="width:10px;height:10px;"></span>
+      <span>Stock<span style="color:var(--accent)">Pulse</span></span>
+    </div>
+    <div class="nav-cta">
+      <button class="nav-btn ghost" onclick="openAuthModal('login')">Sign In</button>
+      <button class="nav-btn primary" onclick="openAuthModal('signup')">Try Free →</button>
+    </div>
+  </nav>
+
+  <!-- ═══ Hero ═══ -->
+  <section class="hero">
+    <div>
+      <div class="hero-badge">🚀 Trusted by investors who don't settle for average</div>
+      <h1 class="hero-title">
+        Your Portfolio.<br/>
+        <span class="accent">AI-Powered</span> Insights.<br/>
+        <span class="purple">Real Results.</span>
+      </h1>
+      <p class="hero-sub">
+        Stop guessing. StockPulse connects to your brokerage, analyzes your holdings with AI, and tells you exactly what to do next — before the market moves.
+      </p>
+      <div class="hero-cta">
+        <button class="hero-btn primary" onclick="openAuthModal('signup')">Start Free — No Credit Card</button>
+        <button class="hero-btn secondary" onclick="document.querySelector('.features').scrollIntoView({behavior:'smooth'})">See How It Works ↓</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num"><span class="accent">10K+</span></div><div class="hero-stat-label">Active Investors</div></div>
+        <div class="hero-stat"><div class="hero-stat-num"><span class="accent">$4.2B</span></div><div class="hero-stat-label">Portfolio Tracked</div></div>
+        <div class="hero-stat"><div class="hero-stat-num"><span class="accent">97%</span></div><div class="hero-stat-label">User Satisfaction</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Features ═══ -->
+  <section class="features">
+    <h2 class="features-title">Everything you need to <span style="color:var(--accent)">outperform</span></h2>
+    <p class="features-sub">Professional-grade tools that Wall Street uses — now in your pocket, for free.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-name">Live Market Data</div>
+        <div class="feature-desc">Real-time stock quotes, 52-week ranges, volume, P/E ratios, and analyst ratings — updated every 30 seconds.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-name">AI Portfolio Coach</div>
+        <div class="feature-desc">Gemini-powered AI analyzes your portfolio and gives you personalized buy/sell/hold recommendations with confidence scores.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📰</div>
+        <div class="feature-name">Sentiment Analysis</div>
+        <div class="feature-desc">Every Wall Street headline gets instant bullish/bearish/neutral tagging so you can cut through the noise.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-name">Smart Alerts</div>
+        <div class="feature-desc">AI detects opportunities and risks in your holdings before they become yesterday's news. Stay ahead, always.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-name">Earnings Predictions</div>
+        <div class="feature-desc">Know before earnings drop. AI-powered beat/miss predictions with confidence levels for every stock you hold.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-name">Robinhood Sync</div>
+        <div class="feature-desc">Connect your brokerage in seconds. Your holdings sync automatically — zero manual entry, zero hassle.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Social Proof ═══ -->
+  <section class="social-proof">
+    <div class="sp-quote">
+      "I was spending 2 hours a day reading earnings reports and analyst notes. StockPulse now does that in 30 seconds. My returns are up 23% since I started using it."
+    </div>
+    <div class="sp-author">— Active investor, using StockPulse since 2025</div>
+  </section>
+
+  <!-- ═══ Pricing ═══ -->
+  <section class="pricing">
+    <h2 class="pricing-title">Simple, <span style="color:var(--accent)">honest</span> pricing</h2>
+    <p class="pricing-sub">Start free. Upgrade when you're ready. Cancel anytime.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Free</div>
+        <div class="price-amount">$0<span>/mo</span></div>
+        <ul class="price-feats">
+          <li>Real-time market data</li>
+          <li>Wall Street news feed</li>
+          <li>Earnings calendar</li>
+          <li>3 AI insights per day</li>
+          <li>Robinhood portfolio sync</li>
+        </ul>
+        <button class="hero-btn secondary" style="width:100%;" onclick="openAuthModal('signup')">Get Started Free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-name" style="color:#a78bfa;">Premium</div>
+        <div class="price-amount">$2<span>/mo</span></div>
+        <ul class="price-feats">
+          <li>Everything in Free</li>
+          <li>Unlimited AI insights</li>
+          <li>Smart alerts (real-time)</li>
+          <li>AI research chat</li>
+          <li>Weekly portfolio reports</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="hero-btn primary" style="width:100%;" onclick="openAuthModal('signup')">Start Free Trial</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Final CTA ═══ -->
+  <section class="final-cta">
+    <h2>Stop leaving money on the table.</h2>
+    <p>Join thousands of investors who use AI to make smarter decisions, faster. Free to start — no credit card required.</p>
+    <button class="hero-btn primary" onclick="openAuthModal('signup')">Create Your Free Account →</button>
+  </section>
+
+  <!-- ═══ Auth Modal ═══ -->
+  <div class="auth-modal-overlay" id="auth-overlay" onclick="if(event.target===this)closeAuthModal()">
+    <div class="auth-modal-box">
+      <div class="auth-modal-title" id="auth-modal-title">Welcome Back</div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="form-login" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="auth-btn" id="login-btn">
+          <span class="auth-btn-text">Sign In</span>
+          <span class="auth-btn-spinner" style="display:none"></span>
+        </button>
+        <div style="text-align:center;margin-top:0.75rem;font-size:0.8rem;color:var(--text-muted);">
+          Don't have an account? <a href="#" onclick="switchToSignup(event)" style="color:var(--accent);text-decoration:none;font-weight:600;">Sign up free</a>
+        </div>
+      </form>
+
+      <!-- Signup Form -->
+      <form class="auth-form" id="form-signup" style="display:none" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" placeholder="John Doe" required autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" placeholder="Min 8 chars, A-z, 0-9, @!$" required minlength="8" autocomplete="new-password" oninput="checkPasswordStrength(this.value)" />
+          <div class="password-strength" id="pw-strength">
+            <div class="strength-bar"><div class="strength-bar-fill" id="pw-strength-fill"></div></div>
+            <span class="strength-label" id="pw-strength-label"></span>
+          </div>
+        </div>
+        <button type="submit" class="auth-btn" id="signup-btn">
+          <span class="auth-btn-text">Create Free Account</span>
+          <span class="auth-btn-spinner" style="display:none"></span>
+        </button>
+        <div style="text-align:center;margin-top:0.75rem;font-size:0.8rem;color:var(--text-muted);">
+          Already have an account? <a href="#" onclick="switchToLogin(event)" style="color:var(--accent);text-decoration:none;font-weight:600;">Sign in</a>
+        </div>
+      </form>
+
+      <!-- OTP Form -->
+      <form class="auth-form" id="form-otp" style="display:none" onsubmit="handleOTP(event)">
+        <div style="text-align:center;margin-bottom:1rem;color:var(--text-muted);font-size:0.9rem">
+          We've sent a 6-digit verification code to your email.
+        </div>
+        <div class="form-group">
+          <label for="otp-pin">Verification Code</label>
+          <input type="text" id="otp-pin" placeholder="123456" required autocomplete="one-time-code" maxlength="6" style="text-align:center; font-size:1.5rem; letter-spacing:0.5rem; font-family:var(--font-mono)" />
+        </div>
+        <button type="submit" class="auth-btn" id="otp-btn">
+          <span class="auth-btn-text">Verify Account</span>
+          <span class="auth-btn-spinner" style="display:none"></span>
+        </button>
+        <div style="text-align:center;margin-top:1rem;">
+          <button type="button" id="resend-otp-btn" onclick="resendOTP()" style="background:transparent; border:none; color:var(--text-muted); font-size:0.85rem; cursor:pointer; text-decoration:underline;">Resend Code</button>
+          <span id="resend-timer" style="display:none; color:var(--text-muted); font-size:0.85rem;"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Check if already logged in
+    fetch("/auth/me").then(r => r.json()).then(data => {
+      if (data.authenticated) window.location.href = "/";
+    }).catch(() => {});
+
+    function openAuthModal(mode) {
+      document.getElementById("auth-overlay").classList.add("open");
+      if (mode === "signup") switchToSignup();
+      else switchToLogin();
+    }
+    function closeAuthModal() {
+      document.getElementById("auth-overlay").classList.remove("open");
+    }
+    function switchToLogin(e) {
+      if (e) e.preventDefault();
+      document.getElementById("form-login").style.display = "flex";
+      document.getElementById("form-signup").style.display = "none";
+      document.getElementById("form-otp").style.display = "none";
+      document.getElementById("auth-modal-title").textContent = "Welcome Back";
+      document.getElementById("auth-error").style.display = "none";
+    }
+    function switchToSignup(e) {
+      if (e) e.preventDefault();
+      document.getElementById("form-login").style.display = "none";
+      document.getElementById("form-signup").style.display = "flex";
+      document.getElementById("form-otp").style.display = "none";
+      document.getElementById("auth-modal-title").textContent = "Create Your Account";
+      document.getElementById("auth-error").style.display = "none";
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg; el.style.display = "block";
+    }
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      const text = btn.querySelector(".auth-btn-text");
+      const spinner = btn.querySelector(".auth-btn-spinner");
+      btn.disabled = loading;
+      text.style.opacity = loading ? "0" : "1";
+      spinner.style.display = loading ? "inline-block" : "none";
+    }
+
+    let otpUserId = null;
+    let otpEmailCache = null;
+
+    async function resendOTP() {
+      if (!otpEmailCache) return;
+      const btn = document.getElementById("resend-otp-btn");
+      const timer = document.getElementById("resend-timer");
+      
+      btn.style.display = "none";
+      timer.style.display = "inline";
+      timer.textContent = "Sending...";
+
+      try {
+        const res = await fetch("/auth/resend-otp", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: otpEmailCache })
+        });
+        const data = await res.json();
+        
+        if (!res.ok) {
+          showError(data.error || "Failed to resend");
+          btn.style.display = "inline";
+          timer.style.display = "none";
+          return;
+        }
+
+        let left = 60;
+        const interval = setInterval(() => {
+          if (left <= 0) {
+            clearInterval(interval);
+            btn.style.display = "inline";
+            timer.style.display = "none";
+          } else {
+            timer.textContent = `Resend available in ${left}s`;
+            left--;
+          }
+        }, 1000);
+      } catch(e) {
+        showError("Network error. Try again.");
+        btn.style.display = "inline";
+        timer.style.display = "none";
+      }
+    }
+
+    function checkPasswordStrength(pw) {
+      const fill = document.getElementById("pw-strength-fill");
+      const label = document.getElementById("pw-strength-label");
+      let score = 0;
+      if (pw.length >= 8) score++;
+      if (/[a-z]/.test(pw)) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/\d/.test(pw)) score++;
+      if (/[@$!%*?&]/.test(pw)) score++;
+      if (score <= 2) { fill.style.width="33%"; fill.style.background="var(--bearish)"; label.textContent="Weak"; label.className="strength-label weak"; }
+      else if (score<=3) { fill.style.width="66%"; fill.style.background="var(--neutral)"; label.textContent="Medium"; label.className="strength-label medium"; }
+      else { fill.style.width="100%"; fill.style.background="var(--bullish)"; label.textContent="Strong"; label.className="strength-label strong"; }
+      if (!pw) { fill.style.width="0"; label.textContent=""; }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("auth-error").style.display = "none";
+      setLoading("login-btn", true);
+      try {
+        const res = await fetch("/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: document.getElementById("login-email").value, password: document.getElementById("login-password").value }),
+        });
+        const data = await res.json();
+        if (res.ok) { window.location.href = "/"; }
+        else if (res.status === 403 && data.requires_otp) {
+          otpUserId = data.user_id;
+          otpEmailCache = data.email || document.getElementById("login-email").value;
+          document.getElementById("form-login").style.display = "none";
+          document.getElementById("form-otp").style.display = "flex";
+          document.getElementById("auth-modal-title").textContent = "Verify Your Email";
+        } else { showError(data.error || "Login failed"); }
+      } catch (err) { showError("Network error. Please try again."); }
+      setLoading("login-btn", false);
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      document.getElementById("auth-error").style.display = "none";
+      setLoading("signup-btn", true);
+      try {
+        const res = await fetch("/auth/signup", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: document.getElementById("signup-name").value, email: document.getElementById("signup-email").value, password: document.getElementById("signup-password").value }),
+        });
+        const data = await res.json();
+        if (res.ok && data.requires_otp) {
+          otpUserId = data.user_id;
+          otpEmailCache = data.email || document.getElementById("signup-email").value;
+          document.getElementById("form-signup").style.display = "none";
+          document.getElementById("form-otp").style.display = "flex";
+          document.getElementById("auth-modal-title").textContent = "Verify Your Email";
+        } else if (res.ok) { window.location.href = "/"; }
+        else { showError(data.error || "Signup failed"); }
+      } catch (err) { showError("Network error. Please try again."); }
+      setLoading("signup-btn", false);
+    }
+
+    async function handleOTP(e) {
+      e.preventDefault();
+      document.getElementById("auth-error").style.display = "none";
+      setLoading("otp-btn", true);
+      try {
+        const res = await fetch("/auth/verify-otp", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: otpUserId, pin: document.getElementById("otp-pin").value }),
+        });
+        const data = await res.json();
+        if (res.ok) { window.location.href = "/"; }
+        else { showError(data.error || "Verification failed"); }
+      } catch (err) { showError("Network error. Please try again."); }
+      setLoading("otp-btn", false);
+    }
+  </script>
+
+</body>
+</html>

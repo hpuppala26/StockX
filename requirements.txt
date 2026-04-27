@@ -1,0 +1,6 @@
+flask==3.0.3
+robin_stocks==3.3.0
+yfinance==0.2.40
+finnhub-python==2.4.19
+cryptography==42.0.5
+google-genai==0.3.0
